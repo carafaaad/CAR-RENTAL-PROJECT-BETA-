@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXDRIVE — Premium Car Rentals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lux: {
+              black: '#050505',
+              charcoal: '#121212',
+              panel: '#1A1A1A',
+              gold: '#C5A059',
+              golddim: '#8a7044',
+              border: '#2A2A2A'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-size: 1rem; background: #050505; color: #e5e5e5; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 0.45; }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(100%); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(100%); }
+    }
+
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+    .animate-slide-down { animation: slideDown 0.3s ease-out forwards; }
+
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; }
+
+    .hero-bg { animation: pulse-slow 10s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    .car-card { opacity: 0; }
+    .car-card.visible { animation: fadeInUp 0.6s ease-out forwards; }
+
+    .toast-enter { animation: toastIn 0.4s ease-out forwards; }
+    .toast-exit { animation: toastOut 0.3s ease-in forwards; }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.7);
+      cursor: pointer;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .modal-overlay {
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-24 right-6 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- Navigation -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 h-20 flex items-center px-6 transition-all duration-300" style="background: rgba(5,5,5,0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.05);">
+    <div class="max-w-7xl mx-auto w-full flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <span class="iconify text-lux-gold text-2xl" data-icon="mdi:car-sports"></span>
+        <span class="font-serif text-xl font-semibold tracking-tight text-white">LUXDRIVE</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#fleet" class="text-sm font-medium tracking-wide uppercase text-neutral-400 hover:text-white transition-colors duration-150">Fleet</a>
+        <a href="#how-it-works" class="text-sm font-medium tracking-wide uppercase text-neutral-400 hover:text-white transition-colors duration-150">How It Works</a>
+        <a href="#categories" class="text-sm font-medium tracking-wide uppercase text-neutral-400 hover:text-white transition-colors duration-150">Categories</a>
+        <a href="#testimonials" class="text-sm font-medium tracking-wide uppercase text-neutral-400 hover:text-white transition-colors duration-150">Reviews</a>
+        <a href="#contact" class="text-sm font-medium tracking-wide uppercase text-neutral-400 hover:text-white transition-colors duration-150">Contact</a>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="openModal()" class="hidden md:inline-flex items-center gap-2 bg-white text-lux-black text-sm font-semibold tracking-wide px-6 py-2.5 rounded-sm hover:bg-lux-gold transition-all duration-150">
+          <span class="iconify text-base" data-icon="mdi:calendar-check"></span>
+          BOOK NOW
+        </button>
+        <button id="mobileMenuBtn" class="md:hidden text-white" onclick="toggleMobileMenu()">
+          <span class="iconify text-2xl" data-icon="mdi:menu"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="fixed inset-0 z-[60] hidden" style="background: rgba(5,5,5,0.95); backdrop-filter: blur(20px);">
+    <div class="flex justify-end p-6">
+      <button onclick="toggleMobileMenu()" class="text-white">
+        <span class="iconify text-3xl" data-icon="mdi:close"></span>
+      </button>
+    </div>
+    <div class="flex flex-col items-center gap-8 mt-12 animate-fade-in">
+      <a href="#fleet" onclick="toggleMobileMenu()" class="text-2xl font-serif text-neutral-300 hover:text-lux-gold transition-colors">Fleet</a>
+      <a href="#how-it-works" onclick="toggleMobileMenu()" class="text-2xl font-serif text-neutral-300 hover:text-lux-gold transition-colors">How It Works</a>
+      <a href="#categories" onclick="toggleMobileMenu()" class="text-2xl font-serif text-neutral-300 hover:text-lux-gold transition-colors">Categories</a>
+      <a href="#testimonials" onclick="toggleMobileMenu()" class="text-2xl font-serif text-neutral-300 hover:text-lux-gold transition-colors">Reviews</a>
+      <a href="#contact" onclick="toggleMobileMenu()" class="text-2xl font-serif text-neutral-300 hover:text-lux-gold transition-colors">Contact</a>
+      <button onclick="toggleMobileMenu(); openModal();" class="mt-4 bg-lux-gold text-lux-black text-sm font-semibold tracking-wide px-8 py-3 rounded-sm">BOOK NOW</button>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="relative h-screen flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="https://picsum.photos/seed/luxurycar2024/1920/1080.jpg" alt="Luxury Car" class="w-full h-full object-cover hero-bg" />
+      <div class="absolute inset-0" style="background: linear-gradient(to top, #050505, rgba(5,5,5,0.5), transparent);"></div>
+      <div class="absolute inset-0" style="background: linear-gradient(to right, rgba(5,5,5,0.8), transparent, rgba(5,5,5,0.8));"></div>
+    </div>
+
+    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center mt-16">
+      <div class="animate-fade-in opacity-0">
+        <span class="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-gold border border-lux-gold/30 rounded-full px-4 py-1.5 mb-6" style="backdrop-filter: blur(4px); background: rgba(197,160,89,0.08);">
+          <span class="w-1.5 h-1.5 bg-lux-gold rounded-full"></span>
+          Premium Car Rental Since 2015
+        </span>
+      </div>
+      <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl font-normal leading-tight tracking-tight text-white animate-fade-in opacity-0 delay-100">
+        Drive <em class="text-lux-gold">Extraordinary</em>
+      </h1>
+      <p class="mt-6 text-base md:text-lg font-light leading-relaxed text-neutral-400 max-w-2xl mx-auto animate-fade-in opacity-0 delay-200">
+        Experience the pinnacle of automotive luxury. From sleek sedans to powerful supercars, find the perfect ride for every occasion.
+      </p>
+
+      <!-- Search Box -->
+      <div class="mt-10 bg-lux-panel/90 border border-white/10 rounded-sm p-6 md:p-8 animate-fade-in opacity-0 delay-300" style="backdrop-filter: blur(12px); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="text-left">
+            <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Pick-up Location</label>
+            <div class="flex items-center gap-2 bg-lux-black border border-white/10 rounded-sm px-3 py-2.5">
+              <span class="iconify text-lux-gold text-lg" data-icon="mdi:map-marker"></span>
+              <select id="pickupLocation" class="bg-transparent text-sm text-white outline-none w-full cursor-pointer">
+                <option value="downtown" style="background:#1A1A1A;">Downtown Office</option>
+                <option value="airport" style="background:#1A1A1A;">Airport Terminal</option>
+                <option value="hotel" style="background:#1A1A1A;">Hotel Delivery</option>
+                <option value="custom" style="background:#1A1A1A;">Custom Location</option>
+              </select>
+            </div>
+          </div>
+          <div class="text-left">
+            <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Pick-up Date</label>
+            <div class="flex items-center gap-2 bg-lux-black border border-white/10 rounded-sm px-3 py-2.5">
+              <span class="iconify text-lux-gold text-lg" data-icon="mdi:calendar"></span>
+              <input type="date" id="pickupDate" class="bg-transparent text-sm text-white outline-none w-full cursor-pointer" />
+            </div>
+          </div>
+          <div class="text-left">
+            <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Return Date</label>
+            <div class="flex items-center gap-2 bg-lux-black border border-white/10 rounded-sm px-3 py-2.5">
+              <span class="iconify text-lux-gold text-lg" data-icon="mdi:calendar-return"></span>
+              <input type="date" id="returnDate" class="bg-transparent text-sm text-white outline-none w-full cursor-pointer" />
+            </div>
+          </div>
+          <div class="flex items-end">
+            <button onclick="searchCars()" class="w-full bg-white text-lux-black text-sm font-semibold tracking-wide px-6 py-2.5 rounded-sm hover:bg-lux-gold transition-all duration-150 flex items-center justify-center gap-2">
+              <span class="iconify text-lg" data-icon="mdi:magnify"></span>
+              SEARCH
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="mt-10 flex flex-wrap justify-center gap-8 md:gap-16 animate-fade-in opacity-0 delay-400">
+        <div class="text-center">
+          <div class="text-2xl md:text-3xl font-serif text-white">250+</div>
+          <div class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mt-1">Premium Vehicles</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl md:text-3xl font-serif text-white">15K+</div>
+          <div class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mt-1">Happy Clients</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl md:text-3xl font-serif text-white">8</div>
+          <div class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mt-1">City Locations</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl md:text-3xl font-serif text-white">4.9</div>
+          <div class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mt-1">Avg. Rating</div>
+        </div>
+      </div>
+    </div>
+
+    <a href="#fleet" class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-fade-in opacity-0 delay-500">
+      <span class="text-[10px] tracking-[0.2em] uppercase text-neutral-600">Explore</span>
+      <span class="iconify text-xl text-neutral-600 animate-bounce" data-icon="mdi:chevron-down"></span>
+    </a>
+  </section>
+
+  <!-- Fleet Section -->
+  <section id="fleet" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-gold">Our Fleet</span>
+        <h2 class="font-serif text-3xl md:text-4xl tracking-tight text-white mt-3">Premium Vehicles</h2>
+        <p class="text-sm font-light text-neutral-400 mt-3 max-w-lg mx-auto leading-relaxed">Handpicked selection of the world's finest automobiles, maintained to the highest standards.</p>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="flex flex-wrap justify-center gap-3 mb-12">
+        <button onclick="filterCars('all')" class="filter-btn active text-xs font-medium tracking-wide uppercase px-5 py-2 rounded-sm border border-white/10 transition-all duration-150" data-filter="all">All</button>
+        <button onclick="filterCars('sedan')" class="filter-btn text-xs font-medium tracking-wide uppercase px-5 py-2 rounded-sm border border-white/10 transition-all duration-150" data-filter="sedan">Sedans</button>
+        <button onclick="filterCars('suv')" class="filter-btn text-xs font-medium tracking-wide uppercase px-5 py-2 rounded-sm border border-white/10 transition-all duration-150" data-filter="suv">SUVs</button>
+        <button onclick="filterCars('sports')" class="filter-btn text-xs font-medium tracking-wide uppercase px-5 py-2 rounded-sm border border-white/10 transition-all duration-150" data-filter="sports">Sports</button>
+        <button onclick="filterCars('luxury')" class="filter-btn text-xs font-medium tracking-wide uppercase px-5 py-2 rounded-sm border border-white/10 transition-all duration-150" data-filter="luxury">Luxury</button>
+      </div>
+
+      <!-- Car Grid -->
+      <div id="carGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="py-24 px-6 relative overflow-hidden">
+    <div class="absolute inset-0 bg-lux-charcoal/50"></div>
+    <div class="relative z-10 max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-gold">Simple Process</span>
+        <h2 class="font-serif text-3xl md:text-4xl tracking-tight text-white mt-3">How It Works</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="text-center group">
+          <div class="w-20 h-20 mx-auto rounded-full border border-lux-gold/30 flex items-center justify-center mb-6 group-hover:border-lux-gold group-hover:bg-lux-gold/5 transition-all duration-500">
+            <span class="iconify text-3xl text-lux-gold" data-icon="mdi:magnify"></span>
+          </div>
+          <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-golddim">Step 01</span>
+          <h3 class="font-serif text-xl text-white mt-2 mb-3">Browse & Choose</h3>
+          <p class="text-sm font-light text-neutral-400 leading-relaxed max-w-xs mx-auto">Explore our curated collection and find the vehicle that matches your style and needs.</p>
+        </div>
+        <div class="text-center group">
+          <div class="w-20 h-20 mx-auto rounded-full border border-lux-gold/30 flex items-center justify-center mb-6 group-hover:border-lux-gold group-hover:bg-lux-gold/5 transition-all duration-500">
+            <span class="iconify text-3xl text-lux-gold" data-icon="mdi:calendar-edit"></span>
+          </div>
+          <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-golddim">Step 02</span>
+          <h3 class="font-serif text-xl text-white mt-2 mb-3">Book Online</h3>
+          <p class="text-sm font-light text-neutral-400 leading-relaxed max-w-xs mx-auto">Select your dates, add extras, and complete your reservation in under 2 minutes.</p>
+        </div>
+        <div class="text-center group">
+          <div class="w-20 h-20 mx-auto rounded-full border border-lux-gold/30 flex items-center justify-center mb-6 group-hover:border-lux-gold group-hover:bg-lux-gold/5 transition-all duration-500">
+            <span class="iconify text-3xl text-lux-gold" data-icon="mdi:car-key"></span>
+          </div>
+          <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-golddim">Step 03</span>
+          <h3 class="font-serif text-xl text-white mt-2 mb-3">Pick Up & Drive</h3>
+          <p class="text-sm font-light text-neutral-400 leading-relaxed max-w-xs mx-auto">Collect your car at your chosen location and hit the road in absolute luxury.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section id="categories" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-gold">Explore By Type</span>
+        <h2 class="font-serif text-3xl md:text-4xl tracking-tight text-white mt-3">Vehicle Categories</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="relative group cursor-pointer overflow-hidden rounded-sm border border-white/5 hover:border-lux-gold/30 transition-all duration-500" onclick="filterCars('sedan'); document.getElementById('fleet').scrollIntoView({behavior:'smooth'});">
+          <div class="aspect-[4/3] overflow-hidden">
+            <img src="https://picsum.photos/seed/sedan-luxury/600/450.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Sedan" />
+            <div class="absolute inset-0 bg-gradient-to-t from-lux-black via-lux-black/50 to-transparent"></div>
+          </div>
+          <div class="absolute bottom-0 left-0 right-0 p-5">
+            <h3 class="font-serif text-lg text-white">Sedans</h3>
+            <p class="text-xs text-neutral-400 mt-1">From $120/day</p>
+            <div class="flex items-center gap-1 text-lux-gold text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <span>View Fleet</span>
+              <span class="iconify" data-icon="mdi:arrow-right"></span>
+            </div>
+          </div>
+        </div>
+        <div class="relative group cursor-pointer overflow-hidden rounded-sm border border-white/5 hover:border-lux-gold/30 transition-all duration-500" onclick="filterCars('suv'); document.getElementById('fleet').scrollIntoView({behavior:'smooth'});">
+          <div class="aspect-[4/3] overflow-hidden">
+            <img src="https://picsum.photos/seed/suv-offroad/600/450.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="SUV" />
+            <div class="absolute inset-0 bg-gradient-to-t from-lux-black via-lux-black/50 to-transparent"></div>
+          </div>
+          <div class="absolute bottom-0 left-0 right-0 p-5">
+            <h3 class="font-serif text-lg text-white">SUVs</h3>
+            <p class="text-xs text-neutral-400 mt-1">From $180/day</p>
+            <div class="flex items-center gap-1 text-lux-gold text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <span>View Fleet</span>
+              <span class="iconify" data-icon="mdi:arrow-right"></span>
+            </div>
+          </div>
+        </div>
+        <div class="relative group cursor-pointer overflow-hidden rounded-sm border border-white/5 hover:border-lux-gold/30 transition-all duration-500" onclick="filterCars('sports'); document.getElementById('fleet').scrollIntoView({behavior:'smooth'});">
+          <div class="aspect-[4/3] overflow-hidden">
+            <img src="https://picsum.photos/seed/supercar-red/600/450.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Sports" />
+            <div class="absolute inset-0 bg-gradient-to-t from-lux-black via-lux-black/50 to-transparent"></div>
+          </div>
+          <div class="absolute bottom-0 left-0 right-0 p-5">
+            <h3 class="font-serif text-lg text-white">Sports Cars</h3>
+            <p class="text-xs text-neutral-400 mt-1">From $350/day</p>
+            <div class="flex items-center gap-1 text-lux-gold text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <span>View Fleet</span>
+              <span class="iconify" data-icon="mdi:arrow-right"></span>
+            </div>
+          </div>
+        </div>
+        <div class="relative group cursor-pointer overflow-hidden rounded-sm border border-white/5 hover:border-lux-gold/30 transition-all duration-500" onclick="filterCars('luxury'); document.getElementById('fleet').scrollIntoView({behavior:'smooth'});">
+          <div class="aspect-[4/3] overflow-hidden">
+            <img src="https://picsum.photos/seed/luxury-car-bentley/600/450.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="Luxury" />
+            <div class="absolute inset-0 bg-gradient-to-t from-lux-black via-lux-black/50 to-transparent"></div>
+          </div>
+          <div class="absolute bottom-0 left-0 right-0 p-5">
+            <h3 class="font-serif text-lg text-white">Ultra Luxury</h3>
+            <p class="text-xs text-neutral-400 mt-1">From $500/day</p>
+            <div class="flex items-center gap-1 text-lux-gold text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <span>View Fleet</span>
+              <span class="iconify" data-icon="mdi:arrow-right"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features / Why Choose Us -->
+  <section class="py-24 px-6 relative overflow-hidden">
+    <div class="absolute inset-0 bg-lux-charcoal/30"></div>
+    <div class="relative z-10 max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-gold">Why Choose Us</span>
+        <h2 class="font-serif text-3xl md:text-4xl tracking-tight text-white mt-3">The LUXDRIVE Difference</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-lux-panel border border-white/5 rounded-sm p-6 hover:border-lux-gold/30 transition-all duration-500 group">
+          <span class="iconify text-3xl text-lux-gold mb-4 block" data-icon="mdi:shield-check"></span>
+          <h3 class="font-serif text-lg text-white mb-2">Full Insurance</h3>
+          <p class="text-sm font-light text-neutral-400 leading-relaxed">Comprehensive coverage included with every rental. Drive with complete peace of mind.</p>
+        </div>
+        <div class="bg-lux-panel border border-white/5 rounded-sm p-6 hover:border-lux-gold/30 transition-all duration-500 group">
+          <span class="iconify text-3xl text-lux-gold mb-4 block" data-icon="mdi:clock-fast"></span>
+          <h3 class="font-serif text-lg text-white mb-2">24/7 Support</h3>
+          <p class="text-sm font-light text-neutral-400 leading-relaxed">Round-the-clock concierge service. We're always just a call away for anything you need.</p>
+        </div>
+        <div class="bg-lux-panel border border-white/5 rounded-sm p-6 hover:border-lux-gold/30 transition-all duration-500 group">
+          <span class="iconify text-3xl text-lux-gold mb-4 block" data-icon="mdi:truck-delivery"></span>
+          <h3 class="font-serif text-lg text-white mb-2">Free Delivery</h3>
+          <p class="text-sm font-light text-neutral-400 leading-relaxed">Complimentary vehicle delivery to your hotel, airport, or any location within city limits.</p>
+        </div>
+        <div class="bg-lux-panel border border-white/5 rounded-sm p-6 hover:border-lux-gold/30 transition-all duration-500 group">
+          <span class="iconify text-3xl text-lux-gold mb-4 block" data-icon="mdi:swap-horizontal"></span>
+          <h3 class="font-serif text-lg text-white mb-2">Flexible Exchange</h3>
+          <p class="text-sm font-light text-neutral-400 leading-relaxed">Not satisfied? Swap your vehicle within the first 24 hours at no extra charge.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section id="testimonials" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-gold">Testimonials</span>
+        <h2 class="font-serif text-3xl md:text-4xl tracking-tight text-white mt-3">What Clients Say</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-lux-panel border border-white/5 rounded-sm p-8">
+          <div class="flex gap-1 mb-4">
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+          </div>
+          <p class="text-sm font-light text-neutral-300 leading-relaxed mb-6">"Absolutely phenomenal experience. The Porsche 911 was in pristine condition, and the team went above and beyond to make our anniversary special. Will definitely return."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-lux-gold/20 flex items-center justify-center">
+              <span class="text-lux-gold text-sm font-semibold">JM</span>
+            </div>
+            <div>
+              <div class="text-sm font-medium text-white">James Mitchell</div>
+              <div class="text-xs text-neutral-500">Business Executive</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-lux-panel border border-white/5 rounded-sm p-8">
+          <div class="flex gap-1 mb-4">
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+          </div>
+          <p class="text-sm font-light text-neutral-300 leading-relaxed mb-6">"I've rented from many companies, but LUXDRIVE is on another level. The delivery to my hotel was seamless, and the Range Rover was spotless. First-class service all the way."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-lux-gold/20 flex items-center justify-center">
+              <span class="text-lux-gold text-sm font-semibold">SR</span>
+            </div>
+            <div>
+              <div class="text-sm font-medium text-white">Sarah Reynolds</div>
+              <div class="text-xs text-neutral-500">Travel Blogger</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-lux-panel border border-white/5 rounded-sm p-8">
+          <div class="flex gap-1 mb-4">
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star"></span>
+            <span class="iconify text-lux-gold" data-icon="mdi:star-half-full"></span>
+          </div>
+          <p class="text-sm font-light text-neutral-300 leading-relaxed mb-6">"Rented a Mercedes-AMG GT for a weekend getaway. The whole process was effortless — booked online in minutes, picked up at the airport, and dropped off just as easily. Outstanding."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-lux-gold/20 flex items-center justify-center">
+              <span class="text-lux-gold text-sm font-semibold">DK</span>
+            </div>
+            <div>
+              <div class="text-sm font-medium text-white">David Kim</div>
+              <div class="text-xs text-neutral-500">Software Engineer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-24 px-6 relative overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="https://picsum.photos/seed/night-drive-city/1920/600.jpg" class="w-full h-full object-cover" alt="Night Drive" />
+      <div class="absolute inset-0 bg-lux-black/80"></div>
+    </div>
+    <div class="relative z-10 max-w-3xl mx-auto text-center">
+      <h2 class="font-serif text-3xl md:text-4xl tracking-tight text-white">Ready to Experience <em class="text-lux-gold">Luxury</em>?</h2>
+      <p class="text-sm font-light text-neutral-400 mt-4 leading-relaxed max-w-lg mx-auto">Join thousands of discerning drivers who trust LUXDRIVE for their premium car rental needs. Your perfect ride awaits.</p>
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="openModal()" class="bg-white text-lux-black text-sm font-semibold tracking-wide px-8 py-3 rounded-sm hover:bg-lux-gold transition-all duration-150 flex items-center gap-2">
+          <span class="iconify" data-icon="mdi:calendar-check"></span>
+          RESERVE YOUR RIDE
+        </button>
+        <a href="#contact" class="border border-white/20 text-white text-sm font-semibold tracking-wide px-8 py-3 rounded-sm hover:border-lux-gold hover:text-lux-gold transition-all duration-300 flex items-center gap-2">
+          <span class="iconify" data-icon="mdi:phone"></span>
+          CONTACT US
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+        <div>
+          <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-lux-gold">Get In Touch</span>
+          <h2 class="font-serif text-3xl md:text-4xl tracking-tight text-white mt-3">Contact Us</h2>
+          <p class="text-sm font-light text-neutral-400 mt-4 leading-relaxed">Have questions? Our team is here to help you find the perfect vehicle and plan your rental experience.</p>
+
+          <div class="mt-10 space-y-6">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-sm bg-lux-panel border border-white/5 flex items-center justify-center flex-shrink-0">
+                <span class="iconify text-xl text-lux-gold" data-icon="mdi:map-marker"></span>
+              </div>
+              <div>
+                <h4 class="text-sm font-medium text-white mb-1">Main Office</h4>
+                <p class="text-sm font-light text-neutral-400">1200 Luxury Boulevard, Downtown District<br>New York, NY 10001</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-sm bg-lux-panel border border-white/5 flex items-center justify-center flex-shrink-0">
+                <span class="iconify text-xl text-lux-gold" data-icon="mdi:phone"></span>
+              </div>
+              <div>
+                <h4 class="text-sm font-medium text-white mb-1">Phone</h4>
+                <p class="text-sm font-light text-neutral-400">+1 (800) 555-LUXE<br>+1 (212) 555-0199</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-sm bg-lux-panel border border-white/5 flex items-center justify-center flex-shrink-0">
+                <span class="iconify text-xl text-lux-gold" data-icon="mdi:email-outline"></span>
+              </div>
+              <div>
+                <h4 class="text-sm font-medium text-white mb-1">Email</h4>
+                <p class="text-sm font-light text-neutral-400">reservations@luxdrive.com<br>concierge@luxdrive.com</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-sm bg-lux-panel border border-white/5 flex items-center justify-center flex-shrink-0">
+                <span class="iconify text-xl text-lux-gold" data-icon="mdi:clock-outline"></span>
+              </div>
+              <div>
+                <h4 class="text-sm font-medium text-white mb-1">Hours</h4>
+                <p class="text-sm font-light text-neutral-400">Mon–Fri: 7:00 AM – 10:00 PM<br>Sat–Sun: 8:00 AM – 9:00 PM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <form id="contactForm" onsubmit="submitContact(event)" class="bg-lux-panel border border-white/5 rounded-sm p-8 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">First Name</label>
+                <input type="text" required class="w-full bg-lux-black border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" placeholder="John" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Last Name</label>
+                <input type="text" required class="w-full bg-lux-black border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" placeholder="Doe" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Email</label>
+              <input type="email" required class="w-full bg-lux-black border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" placeholder="john@example.com" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Phone</label>
+              <input type="tel" class="w-full bg-lux-black border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" placeholder="+1 (555) 000-0000" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Message</label>
+              <textarea rows="4" required class="w-full bg-lux-black border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors resize-none" placeholder="Tell us about your rental needs..."></textarea>
+            </div>
+            <button type="submit" class="w-full bg-white text-lux-black text-sm font-semibold tracking-wide py-3 rounded-sm hover:bg-lux-gold transition-all duration-150 flex items-center justify-center gap-2">
+              <span class="iconify" data-icon="mdi:send"></span>
+              SEND MESSAGE
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="iconify text-lux-gold text-2xl" data-icon="mdi:car-sports"></span>
+            <span class="font-serif text-xl font-semibold tracking-tight text-white">LUXDRIVE</span>
+          </div>
+          <p class="text-sm font-light text-neutral-500 leading-relaxed">Premium car rental experiences since 2015. Elevating every journey with luxury, comfort, and style.</p>
+          <div class="flex gap-3 mt-5">
+            <a href="#" class="w-9 h-9 rounded-sm bg-lux-panel border border-white/5 flex items-center justify-center hover:border-lux-gold/30 transition-all duration-300">
+              <span class="iconify text-neutral-400 hover:text-lux-gold" data-icon="mdi:instagram"></span>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-sm bg-lux-panel border border-white/5 flex items-center justify-center hover:border-lux-gold/30 transition-all duration-300">
+              <span class="iconify text-neutral-400 hover:text-lux-gold" data-icon="mdi:facebook"></span>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-sm bg-lux-panel border border-white/5 flex items-center justify-center hover:border-lux-gold/30 transition-all duration-300">
+              <span class="iconify text-neutral-400 hover:text-lux-gold" data-icon="mdi:twitter"></span>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-sm bg-lux-panel border border-white/5 flex items-center justify-center hover:border-lux-gold/30 transition-all duration-300">
+              <span class="iconify text-neutral-400 hover:text-lux-gold" data-icon="mdi:youtube"></span>
+            </a>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-400 mb-4">Fleet</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Sedans</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">SUVs</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Sports Cars</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Ultra Luxury</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Convertibles</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-400 mb-4">Company</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">About Us</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Careers</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Blog</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Press</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Partners</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-400 mb-4">Support</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Help Center</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Rental Terms</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Insurance Policy</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">Privacy Policy</a></li>
+            <li><a href="#" class="text-sm font-light text-neutral-500 hover:text-white transition-colors">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-neutral-600">© 2025 LUXDRIVE. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <span class="text-xs text-neutral-600">Accepted Payments:</span>
+          <div class="flex gap-3">
+            <span class="iconify text-xl text-neutral-500" data-icon="mdi:credit-card"></span>
+            <span class="iconify text-xl text-neutral-500" data-icon="logos:visa"></span>
+            <span class="iconify text-xl text-neutral-500" data-icon="logos:mastercard"></span>
+            <span class="iconify text-xl text-neutral-500" data-icon="mdi:apple"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="fixed inset-0 z-[80] hidden">
+    <div class="modal-overlay absolute inset-0 bg-black/70" onclick="closeModal()"></div>
+    <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+      <div class="bg-lux-panel border border-white/10 rounded-sm w-full max-w-lg max-h-[90vh] overflow-y-auto hide-scrollbar animate-slide-down" style="box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);">
+        <div class="flex items-center justify-between p-6 border-b border-white/5">
+          <h3 class="font-serif text-xl text-white">Complete Reservation</h3>
+          <button onclick="closeModal()" class="text-neutral-400 hover:text-white transition-colors">
+            <span class="iconify text-2xl" data-icon="mdi:close"></span>
+          </button>
+        </div>
+        <form id="bookingForm" onsubmit="submitBooking(event)" class="p-6 space-y-5">
+          <div id="selectedCarInfo" class="bg-lux-black rounded-sm p-4 border border-white/5">
+            <div class="flex items-center gap-3">
+              <span class="iconify text-2xl text-lux-gold" data-icon="mdi:car-sports"></span>
+              <div>
+                <div class="text-sm font-medium text-white" id="modalCarName">Select a vehicle</div>
+                <div class="text-xs text-neutral-500" id="modalCarPrice">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">First Name</label>
+              <input type="text" required class="w-full bg-lux-black border border-white/10 rounded-sm px-3 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" placeholder="John" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Last Name</label>
+              <input type="text" required class="w-full bg-lux-black border border-white/10 rounded-sm px-3 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" placeholder="Doe" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Email</label>
+            <input type="email" required class="w-full bg-lux-black border border-white/10 rounded-sm px-3 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" placeholder="john@example.com" />
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Phone</label>
+            <input type="tel" required class="w-full bg-lux-black border border-white/10 rounded-sm px-3 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" placeholder="+1 (555) 000-0000" />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Pick-up Date</label>
+              <input type="date" required class="w-full bg-lux-black border border-white/10 rounded-sm px-3 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Return Date</label>
+              <input type="date" required class="w-full bg-lux-black border border-white/10 rounded-sm px-3 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-1.5 block">Pick-up Location</label>
+            <select class="w-full bg-lux-black border border-white/10 rounded-sm px-3 py-2.5 text-sm text-white outline-none focus:border-lux-gold/50 transition-colors cursor-pointer">
+              <option style="background:#1A1A1A;">Downtown Office</option>
+              <option style="background:#1A1A1A;">Airport Terminal</option>
+              <option style="background:#1A1A1A;">Hotel Delivery</option>
+            </select>
+          </div>
+
+          <div class="border-t border-white/5 pt-5">
+            <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-3 block">Add-ons</span>
+            <div class="space-y-3">
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="accent-lux-gold w-4 h-4" />
+                <span class="text-sm text-neutral-300 group-hover:text-white transition-colors">GPS Navigation</span>
+                <span class="text-xs text-neutral-500 ml-auto">+$15/day</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="accent-lux-gold w-4 h-4" />
+                <span class="text-sm text-neutral-300 group-hover:text-white transition-colors">Child Seat</span>
+                <span class="text-xs text-neutral-500 ml-auto">+$10/day</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="accent-lux-gold w-4 h-4" />
+                <span class="text-sm text-neutral-300 group-hover:text-white transition-colors">Additional Driver</span>
+                <span class="text-xs text-neutral-500 ml-auto">+$25/day</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="accent-lux-gold w-4 h-4" />
+                <span class="text-sm text-neutral-300 group-hover:text-white transition-colors">Premium Insurance</span>
+                <span class="text-xs text-neutral-500 ml-auto">+$30/day</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-white text-lux-black text-sm font-semibold tracking-wide py-3 rounded-sm hover:bg-lux-gold transition-all duration-150 flex items-center justify-center gap-2 mt-2">
+            <span class="iconify" data-icon="mdi:lock"></span>
+            CONFIRM RESERVATION
+          </button>
+          <p class="text-[10px] text-neutral-600 text-center">Free cancellation up to 24 hours before pick-up</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ─── Car Data ───
+    const cars = [
+      { id: 1, name: 'Mercedes-Benz S-Class', category: 'sedan', price: 180, year: 2024, seats: 5, transmission: 'Auto', fuel: 'Hybrid', hp: 429, image: 'mercedes-sclass-black' },
+      { id: 2, name: 'BMW 7 Series', category: 'sedan', price: 165, year: 2024, seats: 5, transmission: 'Auto', fuel: 'Gasoline', hp: 375, image: 'bmw-7-sedan' },
+      { id: 3, name: 'Audi A8 L', category: 'sedan', price: 155, year: 2023, seats: 5, transmission: 'Auto', fuel: 'Hybrid', hp: 335, image: 'audi-a8-luxury' },
+      { id: 4, name: 'Range Rover Autobiography', category: 'suv', price: 280, year: 2024, seats: 5, transmission: 'Auto', fuel: 'Diesel', hp: 530, image: 'range-rover-black' },
+      { id: 5, name: 'Porsche Cayenne Turbo GT', category: 'suv', price: 320, year: 2024, seats: 5, transmission: 'Auto', fuel: 'Gasoline', hp: 631, image: 'porsche-cayenne-gt' },
+      { id: 6, name: 'Mercedes-AMG G 63', category: 'suv', price: 350, year: 2024, seats: 5, transmission: 'Auto', fuel: 'Gasoline', hp: 577, image: 'g63-amg-brabus' },
+      { id: 7, name: 'Porsche 911 Turbo S', category: 'sports', price: 450, year: 2024, seats: 2, transmission: 'Auto', fuel: 'Gasoline', hp: 640, image: 'porsche-911-turbo' },
+      { id: 8, name: 'Mercedes-AMG GT', category: 'sports', price: 380, year: 2024, seats: 2, transmission: 'Auto', fuel: 'Gasoline', hp: 577, image: 'amg-gt-coupe' },
+      { id: 9, name: 'Chevrolet Corvette Z06', category: 'sports', price: 350, year: 2024, seats: 2, transmission: 'Auto', fuel: 'Gasoline', hp: 670, image: 'corvette-z06-red' },
+      { id: 10, name: 'Rolls-Royce Ghost', category: 'luxury', price: 650, year: 2024, seats: 5, transmission: 'Auto', fuel: 'Gasoline', hp: 563, image: 'rolls-royce-ghost' },
+      { id: 11, name: 'Bentley Continental GT', category: 'luxury', price: 550, year: 2024, seats: 4, transmission: 'Auto', fuel: 'Gasoline', hp: 650, image: 'bentley-continental-green' },
+      { id: 12, name: 'Lamborghini Urus', category: 'luxury', price: 700, year: 2024, seats: 5, transmission: 'Auto', fuel: 'Gasoline', hp: 657, image: 'lamborghini-urus-yellow' },
+    ];
+
+    let selectedCar = null;
+    let activeFilter = 'all';
+
+    // ─── Render Cars ───
+    function renderCars(filter = 'all') {
+      const grid = document.getElementById('carGrid');
+      const filtered = filter === 'all' ? cars : cars.filter(c => c.category === filter);
+
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16">
+            <span class="iconify text-4xl text-neutral-600 mx-auto block mb-4" data-icon="mdi:car-off"></span>
+            <p class="text-neutral-500 text-sm">No vehicles found in this category.</p>
+          </div>`;
+        return;
+      }
+
+      filtered.forEach((car, i) => {
+        const card = document.createElement('div');
+        card.className = 'car-card group bg-lux-panel border border-white/5 rounded-sm overflow-hidden hover:border-lux-gold/30 transition-all duration-500';
+        card.style.animationDelay = `${i * 0.1}s`;
+        card.innerHTML = `
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://picsum.photos/seed/${car.image}/600/400.jpg" alt="${car.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute top-3 left-3">
+              <span class="text-[10px] font-semibold tracking-[0.15em] uppercase bg-lux-gold/90 text-lux-black px-2.5 py-1 rounded-sm">${car.category}</span>
+            </div>
+            <div class="absolute top-3 right-3">
+              <button onclick="toggleFavorite(this, event)" class="w-8 h-8 rounded-full bg-black/40 flex items-center justify-center hover:bg-lux-gold/20 transition-all duration-300" style="backdrop-filter: blur(4px);">
+                <span class="iconify text-white text-lg" data-icon="mdi:heart-outline"></span>
+              </button>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-lux-panel to-transparent"></div>
+          </div>
+          <div class="p-5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-serif text-base text-white group-hover:text-lux-gold transition-colors duration-150">${car.name}</h3>
+                <p class="text-xs text-neutral-500 mt-0.5">${car.year} · ${car.transmission} · ${car.fuel}</p>
+              </div>
+              <div class="text-right flex-shrink-0">
+                <div class="text-lg font-serif text-white">$${car.price}</div>
+                <div class="text-[10px] text-neutral-500">/day</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 mt-4 pt-4 border-t border-white/5">
+              <div class="flex items-center gap-1.5 text-neutral-500">
+                <span class="iconify text-sm" data-icon="mdi:account-multiple"></span>
+                <span class="text-xs">${car.seats}</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-neutral-500">
+                <span class="iconify text-sm" data-icon="mdi:engine"></span>
+                <span class="text-xs">${car.hp} HP</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-neutral-500">
+                <span class="iconify text-sm" data-icon="mdi:gas-station"></span>
+                <span class="text-xs">${car.fuel}</span>
+              </div>
+            </div>
+            <button onclick="bookCar(${car.id})" class="mt-4 w-full bg-white/5 border border-white/10 text-white text-xs font-semibold tracking-wide py-2.5 rounded-sm hover:bg-lux-gold hover:text-lux-black hover:border-lux-gold transition-all duration-150 flex items-center justify-center gap-2">
+              <span class="iconify" data-icon="mdi:calendar-check"></span>
+              BOOK NOW
+            </button>
+          </div>`;
+        grid.appendChild(card);
+      });
+
+      // Trigger animation
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.car-card').forEach(card => card.classList.add('visible'));
+      });
+    }
+
+    // ─── Filter Cars ───
+    function filterCars(category) {
+      activeFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === category);
+        if (btn.dataset.filter === category) {
+          btn.style.background = '#C5A059';
+          btn.style.color = '#050505';
+          btn.style.borderColor = '#C5A059';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = '#a3a3a3';
+          btn.style.borderColor = 'rgba(255,255,255,0.1)';
+        }
+      });
+      renderCars(category);
+    }
+
+    // ─── Favorite Toggle ───
+    function toggleFavorite(btn, e) {
+      e.stopPropagation();
+      const icon = btn.querySelector('.iconify');
+      const isFilled = icon.getAttribute('data-icon') === 'mdi:heart';
+      icon.setAttribute('data-icon', isFilled ? 'mdi:heart-outline' : 'mdi:heart');
+      icon.classList.toggle('text-red-500', !isFilled);
+      icon.classList.toggle('text-white', isFilled);
+      showToast(isFilled ? 'Removed from favorites' : 'Added to favorites', isFilled ? 'mdi:heart-outline' : 'mdi:heart');
+    }
+
+    // ─── Book Car ───
+    function bookCar(id) {
+      selectedCar = cars.find(c => c.id === id);
+      document.getElementById('modalCarName').textContent = selectedCar.name;
+      document.getElementById('modalCarPrice').textContent = `$${selectedCar.price}/day · ${selectedCar.year} · ${selectedCar.transmission}`;
+      openModal();
+    }
+
+    // ─── Modal ───
+    function openModal() {
+      document.getElementById('bookingModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // ─── Mobile Menu ───
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+      document.body.style.overflow = menu.classList.contains('hidden') ? '' : 'hidden';
+    }
+
+    // ─── Search ───
+    function searchCars() {
+      const loc = document.getElementById('pickupLocation').value;
+      const pick = document.getElementById('pickupDate').value;
+      const ret = document.getElementById('returnDate').value;
+
+      if (!pick || !ret) {
+        showToast('Please select pick-up and return dates', 'mdi:alert-circle');
+        return;
+      }
+      if (new Date(ret) <= new Date(pick)) {
+        showToast('Return date must be after pick-up date', 'mdi:alert-circle');
+        return;
+      }
+
+      const days = Math.ceil((new Date(ret) - new Date(pick)) / (1000 * 60 * 60 * 24));
+      showToast(`Found ${cars.length} vehicles for ${days} day${days > 1 ? 's' : ''}`, 'mdi:check-circle');
+      document.getElementById('fleet').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ─── Submit Booking ───
+    function submitBooking(e) {
+      e.preventDefault();
+      closeModal();
+      const name = selectedCar ? selectedCar.name : 'your selected vehicle';
+      showToast(`Reservation confirmed for ${name}! Check your email.`, 'mdi:check-circle', 'success');
+      e.target.reset();
+    }
+
+    // ─── Submit Contact ───
+    function submitContact(e) {
+      e.preventDefault();
+      showToast('Message sent successfully! We\'ll respond within 24 hours.', 'mdi:check-circle', 'success');
+      e.target.reset();
+    }
+
+    // ─── Toast System ───
+    function showToast(message, icon = 'mdi:information', type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? 'border-green-500/30' : type === 'error' ? 'border-red-500/30' : 'border-lux-gold/30';
+      const iconColor = type === 'success' ? 'text-green-400' : type === 'error' ? 'text-red-400' : 'text-lux-gold';
+
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-3 bg-lux-panel border ${bgColor} rounded-sm px-5 py-3.5 min-w-[300px] max-w-md`;
+      toast.style.boxShadow = '0 25px 50px -12px rgba(0,0,0,0.8)';
+      toast.style.backdropFilter = 'blur(12px)';
+      toast.innerHTML = `
+        <span class="iconify text-xl ${iconColor} flex-shrink-0" data-icon="${icon}"></span>
+        <span class="text-sm text-neutral-200 flex-1">${message}</span>
+        <button onclick="dismissToast(this)" class="text-neutral-500 hover:text-white transition-colors flex-shrink-0">
+          <span class="iconify text-lg" data-icon="mdi:close"></span>
+        </button>`;
+
+      container.appendChild(toast);
+
+      setTimeout(() => dismissToast(toast.querySelector('button')), 4000);
+    }
+
+    function dismissToast(btn) {
+      const toast = btn.closest('.toast-enter, .toast-exit') || btn.parentElement;
+      if (!toast || toast.classList.contains('toast-exit')) return;
+      toast.classList.remove('toast-enter');
+      toast.classList.add('toast-exit');
+      setTimeout(() => toast.remove(), 300);
+    }
+
+    // ─── Init ───
+    document.addEventListener('DOMContentLoaded', () => {
+      // Set default dates
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const nextWeek = new Date(today);
+      nextWeek.setDate(nextWeek.getDate() + 7);
+
+      const formatDate = d => d.toISOString().split('T')[0];
+      document.getElementById('pickupDate').value = formatDate(tomorrow);
+      document.getElementById('returnDate').value = formatDate(nextWeek);
+      document.getElementById('pickupDate').min = formatDate(today);
+      document.getElementById('returnDate').min = formatDate(tomorrow);
+
+      // Init filter buttons
+      filterCars('all');
+
+      // Scroll observer for car cards
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.car-card').forEach(card => observer.observe(card));
+
+      // Navbar scroll effect
+      window.addEventListener('scroll', () => {
+        const navbar = document.getElementById('navbar');
+        if (window.scrollY > 50) {
+          navbar.style.background = 'rgba(5,5,5,0.95)';
+          navbar.style.borderBottomColor = 'rgba(255,255,255,0.08)';
+        } else {
+          navbar.style.background = 'rgba(5,5,5,0.8)';
+          navbar.style.borderBottomColor = 'rgba(255,255,255,0.05)';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
